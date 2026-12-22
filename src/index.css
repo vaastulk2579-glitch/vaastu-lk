@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: 'Noto Sans Sinhala', 'Quicksand', system-ui, sans-serif;
+  }
+
+  ::selection {
+    color: #B3D2C4;
+    background: #313131;
+  }
+}
+
+/* Custom sleek architectural scrollbar */
+::-webkit-scrollbar {
+  width: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: #E6ECE9;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #254336;
+  border-radius: 9999px;
+}
+
+/* Subtle Architectural Blueprint Grid */
+.vastu-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(37, 67, 54, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(37, 67, 54, 0.05) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+/* Levo-inspired smooth arrow slide button */
+.levo-btn svg.arrow-slide {
+  transition: transform 0.2s ease-out;
+}
+.levo-btn:hover svg.arrow-slide {
+  transform: translateX(5px);
+}
