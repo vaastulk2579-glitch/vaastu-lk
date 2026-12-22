@@ -55,9 +55,9 @@ export function App() {
   const [lang, setLang] = useState<Language>(() => {
     try {
       const saved = localStorage.getItem('vaastu_lang');
-      return saved === 'en' ? 'en' : 'si';
+      return saved === 'si' ? 'si' : 'en';
     } catch {
-      return 'si';
+      return 'en';
     }
   });
   const [selectedCategory, setSelectedCategory] = useState<ProductCategory | 'all'>('all');
