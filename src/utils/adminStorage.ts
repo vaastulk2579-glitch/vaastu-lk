@@ -3,6 +3,7 @@ import type { MagazineItem } from '../data/magazines';
 import { supabase } from './supabaseClient';
 
 export const DEFAULT_ADMIN_EMAIL = 'admin@vaastu.lk';
+export const SECONDARY_ADMIN_EMAIL = 'vaastulk2579@gmail.com';
 
 interface MagazineRow {
   id: string;
@@ -45,7 +46,13 @@ export async function signInAdmin(
 ): Promise<{ ok: boolean; error?: string }> {
   const client = requireSupabase();
   const trimmed = usernameOrEmail.trim();
-  const email = trimmed.toLowerCase() === 'admin' ? DEFAULT_ADMIN_EMAIL : trimmed;
+  const lower = trimmed.toLowerCase();
+  const email =
+    lower === 'admin'
+      ? DEFAULT_ADMIN_EMAIL
+      : lower === 'vaastu'
+        ? SECONDARY_ADMIN_EMAIL
+        : trimmed;
 
   const { error } = await client.auth.signInWithPassword({ email, password });
   if (error) {

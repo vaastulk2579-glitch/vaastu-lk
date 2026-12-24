@@ -31,13 +31,17 @@
 
 ## 2. Revised Supabase Security Migration & Rollback SQL (For Review Only — Not Executed)
 
-Currently, `public.magazines`, `public.projects_3d`, and `storage.objects` allow any `authenticated` user (`(SELECT auth.uid()) IS NOT NULL`) to insert/update/delete. The revised migration restricts write operations strictly to the verified admin UID (`bc959fd6-abd7-44bd-840f-1610e78a9ee6` — `admin@vaastu.lk`).
+Currently, `public.magazines`, `public.projects_3d`, and `storage.objects` allow any `authenticated` user (`(SELECT auth.uid()) IS NOT NULL`) to insert/update/delete. The revised migration restricts write operations strictly to the two verified admin UIDs:
+- `bc959fd6-abd7-44bd-840f-1610e78a9ee6` (`admin@vaastu.lk`)
+- `dacaf088-53dc-48e1-9728-b8c9cc4cbb5a` (`vaastulk2579@gmail.com`)
 
 ### A. Revised Security Migration SQL
 
 ```sql
--- Restrict write policies to the verified admin UID (admin@vaastu.lk)
--- Admin UUID: bc959fd6-abd7-44bd-840f-1610e78a9ee6
+-- Restrict write policies to the verified admin UIDs (admin@vaastu.lk, vaastulk2579@gmail.com)
+-- Admin UUIDs:
+--   bc959fd6-abd7-44bd-840f-1610e78a9ee6 (admin@vaastu.lk)
+--   dacaf088-53dc-48e1-9728-b8c9cc4cbb5a (vaastulk2579@gmail.com)
 
 -- 1. public.magazines
 DROP POLICY IF EXISTS "Authenticated admin can insert magazines" ON public.magazines;
@@ -46,16 +50,16 @@ DROP POLICY IF EXISTS "Authenticated admin can delete magazines" ON public.magaz
 
 CREATE POLICY "Authenticated admin can insert magazines"
   ON public.magazines FOR INSERT TO authenticated
-  WITH CHECK ((SELECT auth.uid()) = 'bc959fd6-abd7-44bd-840f-1610e78a9ee6'::uuid);
+  WITH CHECK ((SELECT auth.uid()) = ANY (ARRAY['bc959fd6-abd7-44bd-840f-1610e78a9ee6'::uuid, 'dacaf088-53dc-48e1-9728-b8c9cc4cbb5a'::uuid]));
 
 CREATE POLICY "Authenticated admin can update magazines"
   ON public.magazines FOR UPDATE TO authenticated
-  USING ((SELECT auth.uid()) = 'bc959fd6-abd7-44bd-840f-1610e78a9ee6'::uuid)
-  WITH CHECK ((SELECT auth.uid()) = 'bc959fd6-abd7-44bd-840f-1610e78a9ee6'::uuid);
+  USING ((SELECT auth.uid()) = ANY (ARRAY['bc959fd6-abd7-44bd-840f-1610e78a9ee6'::uuid, 'dacaf088-53dc-48e1-9728-b8c9cc4cbb5a'::uuid]))
+  WITH CHECK ((SELECT auth.uid()) = ANY (ARRAY['bc959fd6-abd7-44bd-840f-1610e78a9ee6'::uuid, 'dacaf088-53dc-48e1-9728-b8c9cc4cbb5a'::uuid]));
 
 CREATE POLICY "Authenticated admin can delete magazines"
   ON public.magazines FOR DELETE TO authenticated
-  USING ((SELECT auth.uid()) = 'bc959fd6-abd7-44bd-840f-1610e78a9ee6'::uuid);
+  USING ((SELECT auth.uid()) = ANY (ARRAY['bc959fd6-abd7-44bd-840f-1610e78a9ee6'::uuid, 'dacaf088-53dc-48e1-9728-b8c9cc4cbb5a'::uuid]));
 
 -- 2. public.projects_3d
 DROP POLICY IF EXISTS "Authenticated admin can insert 3d projects" ON public.projects_3d;
@@ -64,16 +68,16 @@ DROP POLICY IF EXISTS "Authenticated admin can delete 3d projects" ON public.pro
 
 CREATE POLICY "Authenticated admin can insert 3d projects"
   ON public.projects_3d FOR INSERT TO authenticated
-  WITH CHECK ((SELECT auth.uid()) = 'bc959fd6-abd7-44bd-840f-1610e78a9ee6'::uuid);
+  WITH CHECK ((SELECT auth.uid()) = ANY (ARRAY['bc959fd6-abd7-44bd-840f-1610e78a9ee6'::uuid, 'dacaf088-53dc-48e1-9728-b8c9cc4cbb5a'::uuid]));
 
 CREATE POLICY "Authenticated admin can update 3d projects"
   ON public.projects_3d FOR UPDATE TO authenticated
-  USING ((SELECT auth.uid()) = 'bc959fd6-abd7-44bd-840f-1610e78a9ee6'::uuid)
-  WITH CHECK ((SELECT auth.uid()) = 'bc959fd6-abd7-44bd-840f-1610e78a9ee6'::uuid);
+  USING ((SELECT auth.uid()) = ANY (ARRAY['bc959fd6-abd7-44bd-840f-1610e78a9ee6'::uuid, 'dacaf088-53dc-48e1-9728-b8c9cc4cbb5a'::uuid]))
+  WITH CHECK ((SELECT auth.uid()) = ANY (ARRAY['bc959fd6-abd7-44bd-840f-1610e78a9ee6'::uuid, 'dacaf088-53dc-48e1-9728-b8c9cc4cbb5a'::uuid]));
 
 CREATE POLICY "Authenticated admin can delete 3d projects"
   ON public.projects_3d FOR DELETE TO authenticated
-  USING ((SELECT auth.uid()) = 'bc959fd6-abd7-44bd-840f-1610e78a9ee6'::uuid);
+  USING ((SELECT auth.uid()) = ANY (ARRAY['bc959fd6-abd7-44bd-840f-1610e78a9ee6'::uuid, 'dacaf088-53dc-48e1-9728-b8c9cc4cbb5a'::uuid]));
 
 -- 3. storage.objects (buckets: magazines, projects)
 DROP POLICY IF EXISTS "Authenticated admin can upload magazine and project files" ON storage.objects;
@@ -84,25 +88,25 @@ CREATE POLICY "Authenticated admin can upload magazine and project files"
   ON storage.objects FOR INSERT TO authenticated
   WITH CHECK (
     bucket_id = ANY (ARRAY['magazines'::text, 'projects'::text])
-    AND (SELECT auth.uid()) = 'bc959fd6-abd7-44bd-840f-1610e78a9ee6'::uuid
+    AND (SELECT auth.uid()) = ANY (ARRAY['bc959fd6-abd7-44bd-840f-1610e78a9ee6'::uuid, 'dacaf088-53dc-48e1-9728-b8c9cc4cbb5a'::uuid])
   );
 
 CREATE POLICY "Authenticated admin can update magazine and project files"
   ON storage.objects FOR UPDATE TO authenticated
   USING (
     bucket_id = ANY (ARRAY['magazines'::text, 'projects'::text])
-    AND (SELECT auth.uid()) = 'bc959fd6-abd7-44bd-840f-1610e78a9ee6'::uuid
+    AND (SELECT auth.uid()) = ANY (ARRAY['bc959fd6-abd7-44bd-840f-1610e78a9ee6'::uuid, 'dacaf088-53dc-48e1-9728-b8c9cc4cbb5a'::uuid])
   )
   WITH CHECK (
     bucket_id = ANY (ARRAY['magazines'::text, 'projects'::text])
-    AND (SELECT auth.uid()) = 'bc959fd6-abd7-44bd-840f-1610e78a9ee6'::uuid
+    AND (SELECT auth.uid()) = ANY (ARRAY['bc959fd6-abd7-44bd-840f-1610e78a9ee6'::uuid, 'dacaf088-53dc-48e1-9728-b8c9cc4cbb5a'::uuid])
   );
 
 CREATE POLICY "Authenticated admin can delete magazine and project files"
   ON storage.objects FOR DELETE TO authenticated
   USING (
     bucket_id = ANY (ARRAY['magazines'::text, 'projects'::text])
-    AND (SELECT auth.uid()) = 'bc959fd6-abd7-44bd-840f-1610e78a9ee6'::uuid
+    AND (SELECT auth.uid()) = ANY (ARRAY['bc959fd6-abd7-44bd-840f-1610e78a9ee6'::uuid, 'dacaf088-53dc-48e1-9728-b8c9cc4cbb5a'::uuid])
   );
 ```
 
