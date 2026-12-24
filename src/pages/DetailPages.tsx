@@ -14,7 +14,7 @@ import { SITE_CONFIG } from '../data/siteConfig';
 import { CATEGORY_LABELS, type ProductItem } from '../data/catalog';
 import { PROJECT_GROUPS, type ProjectItem } from '../data/projects3d';
 import type { Language } from '../data/translations';
-import { formatLkr, getWhatsAppUrl } from '../utils/whatsapp';
+import { formatLkr } from '../utils/whatsapp';
 import { trackEvent } from '../utils/analytics';
 
 interface ProductDetailPageProps {
@@ -198,17 +198,17 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
               </button>
             ) : item.priceLkr === 0 ? (
               <a
-                href={getWhatsAppUrl(
+                href={`https://wa.me/94777892017?text=${encodeURIComponent(
                   isSi
-                    ? `ආයුබෝවන් Vaastu.lk, මට "${item.titleSi}" නොමිලේ Online පූර්ව පන්තියට සම්බන්ධ වීමට අවශ්‍යයි.`
-                    : `Hello Vaastu.lk, I would like to register for the free "${item.titleEn}".`
-                )}
+                    ? `ආයුබෝවන් Vaastu.lk, 2026 දෙසැම්බර් 29 රාත්‍රී 8.00 – 10.00 පැවැත්වෙන "${item.titleSi}" නොමිලේ Online පාඨමාලාව සඳහා ලියාපදිංචි වීමට කැමැත්තෙමි.`
+                    : `Hello Vaastu.lk, I would like to register for the free "${item.titleEn}" on 29 Dec 2026 (8:00 PM – 10:00 PM).`
+                )}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-6 py-3.5 text-sm font-bold text-white transition hover:bg-emerald-800"
               >
                 <MessageCircle className="h-4 w-4" />
-                {isSi ? 'WhatsApp හරහා නොමිලේ ලියාපදිංචි වන්න' : 'Register Free via WhatsApp'}
+                {isSi ? 'WhatsApp (077 789 2017) හරහා ලියාපදිංචි වන්න' : 'Register Free via WhatsApp (077 789 2017)'}
               </a>
             ) : (
               <button

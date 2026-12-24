@@ -20,7 +20,7 @@ import {
   type ProductItem,
 } from '../data/catalog';
 import { UI_TEXT, type Language } from '../data/translations';
-import { formatLkr, getWhatsAppUrl } from '../utils/whatsapp';
+import { formatLkr } from '../utils/whatsapp';
 import {
   ConsultationBooking,
   type SelectedBookingService,
@@ -239,11 +239,11 @@ export const ShopPage: React.FC<ShopPageProps> = ({
                     </button>
                     {item.priceLkr === 0 ? (
                       <a
-                        href={getWhatsAppUrl(
+                        href={`https://wa.me/94777892017?text=${encodeURIComponent(
                           isSi
-                            ? `ආයුබෝවන් Vaastu.lk, මට "${item.titleSi}" නොමිලේ Online පූර්ව පන්තියට සම්බන්ධ වීමට අවශ්‍යයි.`
-                            : `Hello Vaastu.lk, I would like to register for the free "${item.titleEn}".`
-                        )}
+                            ? `ආයුබෝවන් Vaastu.lk, 2026 දෙසැම්බර් 29 රාත්‍රී 8.00 – 10.00 පැවැත්වෙන "${item.titleSi}" නොමිලේ Online පාඨමාලාව සඳහා ලියාපදිංචි වීමට කැමැත්තෙමි.`
+                            : `Hello Vaastu.lk, I would like to register for the free "${item.titleEn}" on 29 Dec 2026 (8:00 PM – 10:00 PM).`
+                        )}`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-800"
