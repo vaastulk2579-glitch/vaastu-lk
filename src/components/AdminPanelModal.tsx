@@ -11,9 +11,16 @@ import {
   KeyRound,
   Eye,
   EyeOff,
+  FlaskConical,
 } from 'lucide-react';
 import type { Language } from '../data/translations';
 import type { MagazineItem } from '../data/magazines';
+import {
+  RESEARCH_STATUS_LABELS,
+  type ResearchCategory,
+  type ResearchItem,
+  type ResearchStatus,
+} from '../data/research';
 import {
   PROJECT_GROUPS,
   type ProjectGroupId,
@@ -28,6 +35,9 @@ import {
   uploadProjectToSupabase,
   deleteUploadedProject,
   updateAdminPassword,
+  createResearchItem,
+  updateResearchItem,
+  deleteResearchItem,
 } from '../utils/adminStorage';
 
 interface AdminPanelModalProps {
@@ -36,10 +46,11 @@ interface AdminPanelModalProps {
   lang: Language;
   customMagazines: MagazineItem[];
   customProjects: ProjectItem[];
+  customResearch: ResearchItem[];
   onRefreshData: () => Promise<void>;
 }
 
-type AdminTab = 'magazines' | 'projects' | 'settings';
+type AdminTab = 'magazines' | 'projects' | 'research' | 'settings';
 
 export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
   isOpen,
@@ -47,6 +58,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
   lang,
   customMagazines,
   customProjects,
+  customResearch,
   onRefreshData,
 }) => {
   const isSi = lang === 'si';
@@ -86,6 +98,19 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
   const [projTag, setProjTag] = useState('3D Exterior Design');
   const [projFile, setProjFile] = useState<File | null>(null);
   const [uploadingProj, setUploadingProj] = useState(false);
+
+  // Research & Innovations form state
+  const [resCat, setResCat] = useState<ResearchCategory>('research');
+  const [resTitleSi, setResTitleSi] = useState('');
+  const [resTitleEn, setResTitleEn] = useState('');
+  const [resDescSi, setResDescSi] = useState('');
+  const [resDescEn, setResDescEn] = useState('');
+  const [resSourcesSi, setResSourcesSi] = useState('');
+  const [resSourcesEn, setResSourcesEn] = useState('');
+  const [resStatus, setResStatus] = useState<ResearchStatus>('research');
+  const [resProgress, setResProgress] = useState(50);
+  const [resImageFile, setResImageFile] = useState<File | null>(null);
+  const [savingRes, setSavingRes] = useState(false);
 
   // Password change state
   const [newPassword, setNewPassword] = useState('');
@@ -387,6 +412,21 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                 <button
                   type="button"
                   onClick={() => {
+                    setActiveTab('research');
+                    setStatusMsg(null);
+                  }}
+                  className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition ${
+                    activeTab === 'research'
+                      ? 'bg-[#254336] text-white'
+                      : 'bg-[#F7F9F8] text-stone-700 hover:bg-[#E6EFEA]'
+                  }`}
+                >
+                  <FlaskConical className="h-4 w-4" />
+                  {isSi ? 'පර්යේෂණ හා නව නිර්මාණ' : 'Research & Innovations'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
                     setActiveTab('settings');
                     setStatusMsg(null);
                   }}
@@ -667,6 +707,253 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                           >
                             <Trash2 className="h-4 w-4" />
                           </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Tab: Research & Innovations */}
+              {activeTab === 'research' && (
+                <div className="space-y-6">
+                  <form
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      setSavingRes(true);
+                      setErrorMsg(null);
+                      try {
+                        await createResearchItem({
+                          category: resCat,
+                          titleSi: resTitleSi,
+                          titleEn: resTitleEn || resTitleSi,
+                          descriptionSi: resDescSi,
+                          descriptionEn: resDescEn || resDescSi,
+                          sourcesSi: resSourcesSi,
+                          sourcesEn: resSourcesEn || resSourcesSi,
+                          status: resStatus,
+                          progress: resProgress,
+                          imageFile: resImageFile,
+                        });
+                        setResTitleSi('');
+                        setResTitleEn('');
+                        setResDescSi('');
+                        setResDescEn('');
+                        setResSourcesSi('');
+                        setResSourcesEn('');
+                        setResImageFile(null);
+                        await onRefreshData();
+                        setStatusMsg(
+                          isSi
+                            ? 'පර්යේෂණ / නිර්මාණ තොරතුර සාර්ථකව එක් කරන ලදී!'
+                            : 'Research / Innovation item added successfully!'
+                        );
+                      } catch (err) {
+                        setErrorMsg(err instanceof Error ? err.message : 'Save failed.');
+                      } finally {
+                        setSavingRes(false);
+                      }
+                    }}
+                    className="rounded-2xl border border-stone-200 bg-[#F7F9F8] p-5 space-y-4"
+                  >
+                    <h4 className="text-sm font-extrabold text-[#1E2421]">
+                      {isSi
+                        ? 'නව පර්යේෂණයක්, ග්‍රන්ථයක් හෝ මෘදුකාංගයක් එක් කරන්න'
+                        : 'Add Research Study, Upcoming Book, or Software Tool'}
+                    </h4>
+                    <div className="grid gap-3 sm:grid-cols-3">
+                      <div>
+                        <label className="mb-1 block text-xs font-bold text-stone-700">
+                          {isSi ? 'අංශය (Category)' : 'Category'}
+                        </label>
+                        <select
+                          value={resCat}
+                          onChange={(e) => setResCat(e.target.value as ResearchCategory)}
+                          className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs"
+                        >
+                          <option value="research">{isSi ? '01. ශාස්ත්‍රීය පර්යේෂණ' : '01. Research & Studies'}</option>
+                          <option value="book">{isSi ? '02. සම්පාදනය වන ග්‍රන්ථ' : '02. Upcoming Books'}</option>
+                          <option value="software">{isSi ? '03. මෘදුකාංග හා මෙවලම්' : '03. Software & Tools'}</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="mb-1 block text-xs font-bold text-stone-700">
+                          {isSi ? 'තත්ත්වය (Status)' : 'Status'}
+                        </label>
+                        <select
+                          value={resStatus}
+                          onChange={(e) => setResStatus(e.target.value as ResearchStatus)}
+                          className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs"
+                        >
+                          {(Object.keys(RESEARCH_STATUS_LABELS) as ResearchStatus[]).map((st) => (
+                            <option key={st} value={st}>
+                              {isSi ? RESEARCH_STATUS_LABELS[st].si : RESEARCH_STATUS_LABELS[st].en}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <label className="mb-1 block text-xs font-bold text-stone-700">
+                          {isSi ? `ප්‍රගතිය (${resProgress}%)` : `Progress (${resProgress}%)`}
+                        </label>
+                        <input
+                          type="range"
+                          min={0}
+                          max={100}
+                          step={5}
+                          value={resProgress}
+                          onChange={(e) => setResProgress(Number(e.target.value))}
+                          className="mt-2 w-full"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <div>
+                        <label className="mb-1 block text-xs font-bold text-stone-700">
+                          {isSi ? 'මාතෘකාව (සිංහල) *' : 'Title (Sinhala) *'}
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          value={resTitleSi}
+                          onChange={(e) => setResTitleSi(e.target.value)}
+                          className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs"
+                        />
+                      </div>
+                      <div>
+                        <label className="mb-1 block text-xs font-bold text-stone-700">
+                          {isSi ? 'මාතෘකාව (English)' : 'Title (English)'}
+                        </label>
+                        <input
+                          type="text"
+                          value={resTitleEn}
+                          onChange={(e) => setResTitleEn(e.target.value)}
+                          className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <div>
+                        <label className="mb-1 block text-xs font-bold text-stone-700">
+                          {isSi ? 'විස්තරය (සිංහල) *' : 'Description (Sinhala) *'}
+                        </label>
+                        <textarea
+                          rows={2}
+                          required
+                          value={resDescSi}
+                          onChange={(e) => setResDescSi(e.target.value)}
+                          className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs"
+                        />
+                      </div>
+                      <div>
+                        <label className="mb-1 block text-xs font-bold text-stone-700">
+                          {isSi ? 'විස්තරය (English)' : 'Description (English)'}
+                        </label>
+                        <textarea
+                          rows={2}
+                          value={resDescEn}
+                          onChange={(e) => setResDescEn(e.target.value)}
+                          className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid gap-3 sm:grid-cols-3">
+                      <div>
+                        <label className="mb-1 block text-xs font-bold text-stone-700">
+                          {isSi ? 'මූලාශ්‍ර (සිංහල)' : 'Sources (Sinhala)'}
+                        </label>
+                        <input
+                          type="text"
+                          value={resSourcesSi}
+                          onChange={(e) => setResSourcesSi(e.target.value)}
+                          className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs"
+                        />
+                      </div>
+                      <div>
+                        <label className="mb-1 block text-xs font-bold text-stone-700">
+                          {isSi ? 'මූලාශ්‍ර (English)' : 'Sources (English)'}
+                        </label>
+                        <input
+                          type="text"
+                          value={resSourcesEn}
+                          onChange={(e) => setResSourcesEn(e.target.value)}
+                          className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs"
+                        />
+                      </div>
+                      <div>
+                        <label className="mb-1 block text-xs font-bold text-stone-700">
+                          {isSi ? 'ඡායාරූපය / කවරය (Optional)' : 'Cover Image (Optional)'}
+                        </label>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={(e) => setResImageFile(e.target.files?.[0] || null)}
+                          className="w-full rounded-xl border border-stone-300 bg-white px-2.5 py-1.5 text-xs"
+                        />
+                      </div>
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={savingRes}
+                      className="inline-flex items-center gap-2 rounded-xl bg-[#254336] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#1A2F26] disabled:opacity-50"
+                    >
+                      <Upload className="h-4 w-4" />
+                      {savingRes
+                        ? isSi ? 'සුරකිමින්...' : 'Saving...'
+                        : isSi ? 'පර්යේෂණ අයිතමය සුරකින්න' : 'Save Research Item'}
+                    </button>
+                  </form>
+
+                  {customResearch.length > 0 && (
+                    <div className="space-y-2">
+                      <h4 className="text-xs font-bold uppercase tracking-wider text-stone-500">
+                        {isSi ? 'Supabase හි සුරකින ලද පර්යේෂණ අයිතම' : 'Saved Research Items'}
+                      </h4>
+                      {customResearch.map((item) => (
+                        <div
+                          key={item.id}
+                          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-xs"
+                        >
+                          <div className="min-w-0 flex-1">
+                            <p className="font-bold text-[#1E2421] truncate">
+                              {isSi ? item.titleSi : item.titleEn}
+                            </p>
+                            <p className="text-[11px] text-stone-500">
+                              {item.category} • {item.progress}% • {item.updatedAt}
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <select
+                              value={item.status}
+                              onChange={async (e) => {
+                                await updateResearchItem(item.id, {
+                                  status: e.target.value as ResearchStatus,
+                                });
+                                await onRefreshData();
+                              }}
+                              className="rounded-lg border border-stone-300 px-2 py-1 text-[11px]"
+                            >
+                              {(Object.keys(RESEARCH_STATUS_LABELS) as ResearchStatus[]).map((st) => (
+                                <option key={st} value={st}>
+                                  {isSi ? RESEARCH_STATUS_LABELS[st].si : RESEARCH_STATUS_LABELS[st].en}
+                                </option>
+                              ))}
+                            </select>
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                await deleteResearchItem(item.id);
+                                await onRefreshData();
+                              }}
+                              className="inline-flex items-center gap-1 rounded-lg bg-red-50 px-2.5 py-1 text-red-700 hover:bg-red-100"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
                         </div>
                       ))}
                     </div>

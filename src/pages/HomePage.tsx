@@ -522,6 +522,35 @@ export const HomePage: React.FC<HomePageProps> = ({
         </div>
       </section>
 
+      {/* Research & Innovations Highlight */}
+      <section className="border-t border-[#203E32]/10 bg-[#142A21] py-14 text-white">
+        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-8 px-4 sm:px-6 lg:flex-row lg:items-center lg:px-8">
+          <div className="max-w-2xl space-y-3">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#B58D55]/40 bg-[#203E32] px-3 py-1 text-[11px] font-bold text-[#B58D55]">
+              {isSi ? 'VAASTU.LK | පර්යේෂණ හා නව නිර්මාණ' : 'VAASTU.LK | RESEARCH & INNOVATIONS'}
+            </span>
+            <h2 className="text-2xl font-extrabold sm:text-3xl">
+              {isSi
+                ? 'පර්යේෂණ, ග්‍රන්ථ සම්පාදන හා නව තාක්ෂණික නිර්මාණ'
+                : 'Research, Upcoming Publications & Digital Software'}
+            </h2>
+            <p className="text-sm leading-relaxed text-stone-300">
+              {isSi
+                ? 'මායාමතය, විශ්වකර්ම ප්‍රකාශය හා රාජවල්ලභය ඇසුරෙන් සිදුකරන ශාස්ත්‍රීය පර්යේෂණ, සම්පාදනය වන ග්‍රන්ථ 8ක් සහ නව වාස්තු මෘදුකාංග 9ක් පිළිබඳ නවතම ප්‍රගතිය බලන්න.'
+                : 'Explore our ongoing research on classical Vaastu scriptures, 8 upcoming Sinhala publications, and 9 Vaastu & astrology software tools in development.'}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => onNavigate('/research')}
+            className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#B58D55] px-6 py-3.5 text-sm font-bold text-[#142A21] transition hover:bg-white"
+          >
+            {isSi ? 'පර්යේෂණ හා නව නිර්මාණ බලන්න' : 'Explore Research & Innovations'}
+            <ArrowRight className="h-4 w-4" />
+          </button>
+        </div>
+      </section>
+
       {/* 10. FAQ */}
       <section className="border-t border-[#203E32]/10 bg-[#F5F2EB] py-16">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">

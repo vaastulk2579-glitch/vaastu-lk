@@ -1,5 +1,10 @@
 import type { ProjectGroupId, ProjectItem } from '../data/projects3d';
 import type { MagazineItem } from '../data/magazines';
+import type {
+  ResearchCategory,
+  ResearchItem,
+  ResearchStatus,
+} from '../data/research';
 import { supabase } from './supabaseClient';
 
 export const DEFAULT_ADMIN_EMAIL = 'admin@vaastu.lk';
@@ -247,4 +252,124 @@ export async function deleteUploadedProject(id: string): Promise<void> {
   if (row?.image_path) {
     await client.storage.from('projects').remove([row.image_path]);
   }
+}
+
+interface ResearchRow {
+  id: string;
+  category: ResearchCategory;
+  title_si: string;
+  title_en: string;
+  description_si: string;
+  description_en: string;
+  sources_si: string;
+  sources_en: string;
+  status: ResearchStatus;
+  progress: number;
+  image_url: string | null;
+  updated_at: string;
+}
+
+export async function getUploadedResearchItems(): Promise<ResearchItem[]> {
+  if (!supabase) return [];
+  try {
+    const { data, error } = await supabase
+      .from('research_items')
+      .select('*')
+      .order('updated_at', { ascending: false });
+
+    if (error || !data) return [];
+
+    return (data as ResearchRow[]).map((row) => ({
+      id: row.id,
+      category: row.category,
+      titleSi: row.title_si,
+      titleEn: row.title_en,
+      descriptionSi: row.description_si,
+      descriptionEn: row.description_en,
+      sourcesSi: row.sources_si || '',
+      sourcesEn: row.sources_en || '',
+      status: row.status,
+      progress: row.progress ?? 0,
+      imageUrl: row.image_url || undefined,
+      updatedAt: row.updated_at,
+      isCustom: true,
+    }));
+  } catch {
+    return [];
+  }
+}
+
+export interface ResearchItemInput {
+  category: ResearchCategory;
+  titleSi: string;
+  titleEn: string;
+  descriptionSi: string;
+  descriptionEn: string;
+  sourcesSi: string;
+  sourcesEn: string;
+  status: ResearchStatus;
+  progress: number;
+  imageFile?: File | null;
+  imageUrl?: string;
+}
+
+export async function createResearchItem(input: ResearchItemInput): Promise<void> {
+  const client = requireSupabase();
+  let finalImageUrl = input.imageUrl?.trim() || '';
+
+  if (input.imageFile) {
+    const safeName = sanitizeFileName(input.imageFile.name);
+    const filePath = `research/${Date.now()}_${safeName}`;
+    const { error: uploadError } = await client.storage
+      .from('projects')
+      .upload(filePath, input.imageFile, { upsert: false, contentType: input.imageFile.type });
+    if (uploadError) throw new Error(uploadError.message);
+    const { data: urlData } = client.storage.from('projects').getPublicUrl(filePath);
+    finalImageUrl = urlData.publicUrl;
+  }
+
+  const { error } = await client.from('research_items').insert({
+    category: input.category,
+    title_si: input.titleSi.trim(),
+    title_en: input.titleEn.trim(),
+    description_si: input.descriptionSi.trim(),
+    description_en: input.descriptionEn.trim(),
+    sources_si: input.sourcesSi.trim(),
+    sources_en: input.sourcesEn.trim(),
+    status: input.status,
+    progress: Math.min(100, Math.max(0, Math.round(input.progress))),
+    image_url: finalImageUrl,
+    updated_at: new Date().toISOString().split('T')[0],
+  });
+
+  if (error) throw new Error(error.message);
+}
+
+export async function updateResearchItem(
+  id: string,
+  updates: Partial<Pick<ResearchItemInput, 'status' | 'progress' | 'titleSi' | 'titleEn' | 'descriptionSi' | 'descriptionEn' | 'sourcesSi' | 'sourcesEn'>>
+): Promise<void> {
+  const client = requireSupabase();
+  const payload: Record<string, unknown> = {
+    updated_at: new Date().toISOString().split('T')[0],
+  };
+  if (updates.status !== undefined) payload.status = updates.status;
+  if (updates.progress !== undefined) {
+    payload.progress = Math.min(100, Math.max(0, Math.round(updates.progress)));
+  }
+  if (updates.titleSi !== undefined) payload.title_si = updates.titleSi.trim();
+  if (updates.titleEn !== undefined) payload.title_en = updates.titleEn.trim();
+  if (updates.descriptionSi !== undefined) payload.description_si = updates.descriptionSi.trim();
+  if (updates.descriptionEn !== undefined) payload.description_en = updates.descriptionEn.trim();
+  if (updates.sourcesSi !== undefined) payload.sources_si = updates.sourcesSi.trim();
+  if (updates.sourcesEn !== undefined) payload.sources_en = updates.sourcesEn.trim();
+
+  const { error } = await client.from('research_items').update(payload).eq('id', id);
+  if (error) throw new Error(error.message);
+}
+
+export async function deleteResearchItem(id: string): Promise<void> {
+  const client = requireSupabase();
+  const { error } = await client.from('research_items').delete().eq('id', id);
+  if (error) throw new Error(error.message);
 }

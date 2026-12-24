@@ -22,7 +22,12 @@ import { UI_TEXT, type Language } from './data/translations';
 import { type CartEntry, formatLkr, getWhatsAppUrl } from './utils/whatsapp';
 import { BUILTIN_MAGAZINES, type MagazineItem } from './data/magazines';
 import { PROJECTS_3D, type ProjectItem } from './data/projects3d';
-import { getUploadedMagazines, getUploadedProjects } from './utils/adminStorage';
+import { BUILTIN_RESEARCH_ITEMS, type ResearchItem } from './data/research';
+import {
+  getUploadedMagazines,
+  getUploadedProjects,
+  getUploadedResearchItems,
+} from './utils/adminStorage';
 import { parseRoute, buildLocalizedPath } from './utils/router';
 import { applySeo, getOrganizationJsonLd } from './utils/seo';
 import { initAnalytics, trackEvent } from './utils/analytics';
@@ -30,6 +35,7 @@ import type { SelectedBookingService } from './components/ConsultationBooking';
 import { HomePage } from './pages/HomePage';
 import { ShopPage, ConsultationsPage, ContactPage } from './pages/CatalogPages';
 import { ProductDetailPage, ProjectDetailPage, LegalPageView, NotFoundPage } from './pages/DetailPages';
+import { ResearchPage } from './pages/ResearchPage';
 import { ProjectsGallery } from './components/ProjectsGallery';
 import { MagazinesSection } from './components/MagazinesSection';
 import { VaastuToolsSection } from './components/VaastuToolsSection';
@@ -77,14 +83,21 @@ export function App() {
   );
   const [customMagazines, setCustomMagazines] = useState<MagazineItem[]>([]);
   const [customProjects, setCustomProjects] = useState<ProjectItem[]>([]);
+  const [customResearch, setCustomResearch] = useState<ResearchItem[]>([]);
 
   const allProjects = [...customProjects, ...PROJECTS_3D];
   const allMagazines = [...customMagazines, ...BUILTIN_MAGAZINES];
+  const allResearch = [...customResearch, ...BUILTIN_RESEARCH_ITEMS];
 
   const refreshAdminData = useCallback(async () => {
-    const [mags, projs] = await Promise.all([getUploadedMagazines(), getUploadedProjects()]);
+    const [mags, projs, resItems] = await Promise.all([
+      getUploadedMagazines(),
+      getUploadedProjects(),
+      getUploadedResearchItems(),
+    ]);
     setCustomMagazines(mags);
     setCustomProjects(projs);
+    setCustomResearch(resItems);
   }, []);
 
   useEffect(() => {
@@ -162,6 +175,13 @@ export function App() {
       title = isSi ? 'නොමිලේ ඩිජිටල් සඟරා | Vaastu.lk' : 'Free Digital Magazines | Vaastu.lk';
     } else if (page.name === 'tools') {
       title = isSi ? 'වාස්තු ඩිජිටල් ටූල්ස් | Vaastu.lk' : 'Digital Vaastu Tools | Vaastu.lk';
+    } else if (page.name === 'research') {
+      title = isSi
+        ? 'පර්යේෂණ හා නව නිර්මාණ | Vaastu.lk'
+        : 'Research & Innovations | Vaastu.lk';
+      description = isSi
+        ? 'වාස්තු විද්‍යා පර්යේෂණ, සම්පාදනය වන ග්‍රන්ථ, මෘදුකාංග හා ඩිජිටල් මෙවලම්.'
+        : 'Shastric Vaastu research, upcoming Sinhala publications, and digital tools by J. Godakanda Arachchi.';
     } else if (page.name === 'about') {
       title = isSi ? 'අප ගැන | J. ගොඩකන්ද ආරච්චි | Vaastu.lk' : 'About J. Godakanda Arachchi | Vaastu.lk';
     } else if (page.name === 'contact') {
@@ -276,6 +296,7 @@ export function App() {
     { path: '/shop', label: isSi ? 'පොත්' : 'Shop' },
     { path: '/courses', label: isSi ? 'පාඨමාලා' : 'Courses' },
     { path: '/magazines', label: isSi ? 'සඟරා' : 'Magazines' },
+    { path: '/research', label: isSi ? 'පර්යේෂණ හා නව නිර්මාණ' : 'Research & Innovations' },
     { path: '/about', label: isSi ? 'අප ගැන' : 'About' },
     { path: '/contact', label: isSi ? 'සම්බන්ධ වන්න' : 'Contact' },
   ];
@@ -370,6 +391,8 @@ export function App() {
         return <MagazinesSection lang={lang} magazines={allMagazines} headingAs="h1" />;
       case 'tools':
         return <VaastuToolsSection lang={lang} headingAs="h1" />;
+      case 'research':
+        return <ResearchPage lang={lang} items={allResearch} headingAs="h1" />;
       case 'about':
         return <ArchitecturalPractice lang={lang} headingAs="h1" />;
       case 'contact':
@@ -596,6 +619,7 @@ export function App() {
                   <li><button type="button" onClick={() => navigate('/courses')} className="hover:text-[#B58D55]">{isSi ? 'Online පාඨමාලා' : 'Online Courses'}</button></li>
                   <li><button type="button" onClick={() => navigate('/magazines')} className="hover:text-[#B58D55]">{isSi ? 'සඟරා' : 'Magazines'}</button></li>
                   <li><button type="button" onClick={() => navigate('/tools')} className="hover:text-[#B58D55]">{isSi ? 'වාස්තු ටූල්ස්' : 'Vaastu Tools'}</button></li>
+                  <li><button type="button" onClick={() => navigate('/research')} className="hover:text-[#B58D55]">{isSi ? 'පර්යේෂණ හා නව නිර්මාණ' : 'Research & Innovations'}</button></li>
                 </ul>
               </div>
               <div>
@@ -689,6 +713,7 @@ export function App() {
             lang={lang}
             customMagazines={customMagazines}
             customProjects={customProjects}
+            customResearch={customResearch}
             onRefreshData={refreshAdminData}
           />
         </Suspense>

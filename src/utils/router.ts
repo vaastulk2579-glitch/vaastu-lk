@@ -11,6 +11,7 @@ export type RoutePage =
   | { name: 'course-detail'; slug: string }
   | { name: 'magazines' }
   | { name: 'tools' }
+  | { name: 'research' }
   | { name: 'about' }
   | { name: 'contact' }
   | { name: 'privacy-policy' }
@@ -53,6 +54,7 @@ export function parseRoute(pathname: string): ParsedRoute {
     page = { name: 'course-detail', slug: decodeURIComponent(cleanPath.slice('/courses/'.length)) };
   } else if (cleanPath === '/magazines') page = { name: 'magazines' };
   else if (cleanPath === '/tools') page = { name: 'tools' };
+  else if (cleanPath === '/research') page = { name: 'research' };
   else if (cleanPath === '/about') page = { name: 'about' };
   else if (cleanPath === '/contact') page = { name: 'contact' };
   else if (cleanPath === '/privacy-policy') page = { name: 'privacy-policy' };
