@@ -137,25 +137,46 @@ export const ArchitecturalPractice: React.FC<ArchitecturalPracticeProps> = ({
     <section id="about" className="border-t border-[#254336]/10 bg-[#F7F9F8] py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-20">
         {/* Practice Introduction */}
-        <div className="mx-auto max-w-4xl text-center space-y-5">
-          <span className="inline-flex items-center gap-2 rounded-full bg-[#E6EFEA] px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#254336]">
-            {isSi ? 'J. ගොඩකන්ද ආරච්චි • ගෘහ නිර්මාණ ශිල්පය' : 'About The Practice'}
-          </span>
-          <HeadingTag className="text-3xl font-extrabold text-[#1E2421] sm:text-4xl">
-            {isSi
-              ? 'සාම්ප්‍රදායික උරුමය සහ නවීන ගෘහ නිර්මාණ ශිල්පයේ සුසංයෝගය'
-              : 'The Creative Practice of J. Godakanda Arachchi'}
-          </HeadingTag>
-          <p className="text-base leading-relaxed text-stone-600">
-            {isSi
-              ? 'නවීන ගෘහ නිර්මාණ මූලධර්ම සහ පොහොසත් ශ්‍රී ලාංකික සංස්කෘතික උරුමය මනාව සම්මිශ්‍රණය කරන ප්‍රවීණ ගෘහ නිර්මාණ ශිල්පී J. ගොඩකන්ද ආරච්චි මහතාගේ නිර්මාණාත්මක සේවාව වෙත සාදරයෙන් පිළිගනිමු. නිවාස, ව්‍යාපාරික සහ සංස්කෘතික ව්‍යාපෘති රැසක් සමඟින් ක්‍රියාත්මක වන අපගේ ආයතනය, ක්‍රියාකාරී පැහැදිලි බව සහ සෞන්දර්යාත්මක ගැඹුර මුසු වූ අවකාශයන් නිර්මාණය කිරීමට විශේෂිත වේ.'
-              : 'Welcome to the creative practice of J. Godakanda Arachchi, a distinguished professional architect whose work embodies the perfect synthesis of contemporary design principles and rich cultural heritage. With numerous published books on architecture and a portfolio spanning residential, commercial, and cultural projects, our studio specialises in creating spaces that resonate with both functional clarity and emotional depth.'}
-          </p>
-          <p className="text-sm leading-relaxed text-stone-600">
-            {isSi
-              ? 'අපගේ ප්‍රවේශය තුළ ශ්‍රී ලාංකික ගෘහ නිර්මාණ සම්ප්‍රදායන්, පාරිසරික සන්දර්භයන් සහ නවීන ජීවන අවශ්‍යතා පිළිබඳ ගැඹුරු අවබෝධයක් සමඟ සියුම් අවධානයක් මුසු වී ඇත. සෑම ව්‍යාපෘතියක්ම ඉඩම, දේශගුණය සහ සේවාදායකයාගේ අපේක්ෂාවන්ට අනන්‍ය වූ ප්‍රතිචාරයක් ලෙස නිර්මාණය කෙරේ.'
-              : 'Our approach combines meticulous attention to detail with a deep understanding of Sri Lankan architectural traditions, environmental contexts, and modern living requirements. Each project is crafted as a unique response to site, climate, client aspirations, and cultural narratives, ensuring that every design tells its own compelling story whilst maintaining the highest standards of professional excellence.'}
-          </p>
+        <div className="space-y-10">
+          <div className="mx-auto max-w-4xl text-center space-y-5">
+            <span className="inline-flex items-center gap-2 rounded-full bg-[#E6EFEA] px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#254336]">
+              {isSi ? 'J. ගොඩකන්ද ආරච්චි • ගෘහ නිර්මාණ ශිල්පය' : 'About The Practice'}
+            </span>
+            <HeadingTag className="text-3xl font-extrabold text-[#1E2421] sm:text-4xl">
+              {isSi
+                ? 'සාම්ප්‍රදායික උරුමය සහ නවීන ගෘහ නිර්මාණ ශිල්පයේ සුසංයෝගය'
+                : 'The Creative Practice of J. Godakanda Arachchi'}
+            </HeadingTag>
+            <p className="text-base leading-relaxed text-stone-600">
+              {isSi
+                ? 'නවීන ගෘහ නිර්මාණ මූලධර්ම සහ පොහොසත් ශ්‍රී ලාංකික සංස්කෘතික උරුමය මනාව සම්මිශ්‍රණය කරන ප්‍රවීණ ගෘහ නිර්මාණ ශිල්පී J. ගොඩකන්ද ආරච්චි මහතාගේ නිර්මාණාත්මක සේවාව වෙත සාදරයෙන් පිළිගනිමු. නිවාස, ව්‍යාපාරික සහ සංස්කෘතික ව්‍යාපෘති රැසක් සමඟින් ක්‍රියාත්මක වන අපගේ ආයතනය, ක්‍රියාකාරී පැහැදිලි බව සහ සෞන්දර්යාත්මක ගැඹුර මුසු වූ අවකාශයන් නිර්මාණය කිරීමට විශේෂිත වේ.'
+                : 'Welcome to the creative practice of J. Godakanda Arachchi, a distinguished professional architect whose work embodies the perfect synthesis of contemporary design principles and rich cultural heritage. With numerous published books on architecture and a portfolio spanning residential, commercial, and cultural projects, our studio specialises in creating spaces that resonate with both functional clarity and emotional depth.'}
+            </p>
+          </div>
+
+          <div className="mx-auto grid max-w-5xl gap-8 md:grid-cols-12 md:items-center">
+            <div className="md:col-span-5">
+              <div className="overflow-hidden rounded-2xl border border-[#254336]/15 bg-white shadow-md">
+                <img
+                  src="/architect-portrait.jpg"
+                  alt={
+                    isSi
+                      ? 'ප්‍රවීණ වාස්තු හා ගෘහ නිර්මාණ ශිල්පී J. ගොඩකන්ද ආරච්චි'
+                      : 'J. Godakanda Arachchi — Principal Architect & Vaastu Consultant'
+                  }
+                  loading="lazy"
+                  className="aspect-[16/10] w-full object-cover object-top"
+                />
+              </div>
+            </div>
+            <div className="md:col-span-7">
+              <p className="text-sm leading-relaxed text-stone-600 sm:text-base">
+                {isSi
+                  ? 'අපගේ ප්‍රවේශය තුළ ශ්‍රී ලාංකික ගෘහ නිර්මාණ සම්ප්‍රදායන්, පාරිසරික සන්දර්භයන් සහ නවීන ජීවන අවශ්‍යතා පිළිබඳ ගැඹුරු අවබෝධයක් සමඟ සියුම් අවධානයක් මුසු වී ඇත. සෑම ව්‍යාපෘතියක්ම ඉඩම, දේශගුණය සහ සේවාදායකයාගේ අපේක්ෂාවන්ට අනන්‍ය වූ ප්‍රතිචාරයක් ලෙස නිර්මාණය කෙරේ.'
+                  : 'Our approach combines meticulous attention to detail with a deep understanding of Sri Lankan architectural traditions, environmental contexts, and modern living requirements. Each project is crafted as a unique response to site, climate, client aspirations, and cultural narratives, ensuring that every design tells its own compelling story whilst maintaining the highest standards of professional excellence.'}
+              </p>
+            </div>
+          </div>
         </div>
 
         {/* Comprehensive Architectural Services */}
