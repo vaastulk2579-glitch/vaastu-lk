@@ -251,6 +251,33 @@ export const CATALOG_ITEMS: ProductItem[] = [
 
   // --- Online Courses ---
   {
+    id: 'course-free-pre-class',
+    category: 'courses',
+    titleSi: 'වාස්තු විද්‍යා Online පූර්ව හඳුන්වාදීමේ පන්තිය (Free Pre-Class)',
+    titleEn: 'Vaastu Shastra Online Introductory Pre-Class (Free)',
+    subtitleSi: 'නොමිලේ මූලික Online පන්තිය (Zoom / WhatsApp)',
+    subtitleEn: 'Free Introductory Online Session (Zoom / WhatsApp)',
+    descriptionSi:
+      'ප්‍රධාන වාස්තු විද්‍යා පාඨමාලාවට සම්බන්ධ වීමට පෙර මූලික සිද්ධාන්ත, දිශා ශාස්ත්‍රය සහ පාඨමාලා ව්‍යුහය පිළිබඳව නොමිලේ දැනුවත් වන්න.',
+    descriptionEn:
+      'Join our free introductory online pre-class to understand foundational Vaastu Shastra principles, directional basics, and the full course structure before enrolling.',
+    priceLkr: 0,
+    badgeSi: 'නොමිලේ (Free)',
+    badgeEn: 'Free Pre-Class',
+    deliveryRequired: false,
+    featuresSi: [
+      'වාස්තු විද්‍යාවේ මූලික හැඳින්වීම (නොමිලේ)',
+      'ප්‍රශ්න හා පිළිතුරු සාකච්ඡාව (Live Q&A)',
+      'WhatsApp හරහා පන්ති සබැඳිය (Link) ලබාදේ',
+    ],
+    featuresEn: [
+      'Free foundational introduction to Vaastu Shastra',
+      'Live Q&A and syllabus overview',
+      'Session link shared directly via WhatsApp',
+    ],
+    accentColor: 'from-emerald-800 to-emerald-950',
+  },
+  {
     id: 'course-vaastu-diploma',
     category: 'courses',
     titleSi: 'සම්පූර්ණ ප්‍රායෝගික වාස්තු විද්‍යා Online පාඨමාලාව',

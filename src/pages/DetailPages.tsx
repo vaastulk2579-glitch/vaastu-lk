@@ -8,12 +8,13 @@ import {
   Building2,
   AlertTriangle,
   Compass,
+  MessageCircle,
 } from 'lucide-react';
 import { SITE_CONFIG } from '../data/siteConfig';
 import { CATEGORY_LABELS, type ProductItem } from '../data/catalog';
 import { PROJECT_GROUPS, type ProjectItem } from '../data/projects3d';
 import type { Language } from '../data/translations';
-import { formatLkr } from '../utils/whatsapp';
+import { formatLkr, getWhatsAppUrl } from '../utils/whatsapp';
 import { trackEvent } from '../utils/analytics';
 
 interface ProductDetailPageProps {
@@ -166,10 +167,18 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
 
           <div className="flex flex-wrap items-center justify-between gap-4 border-t border-stone-200 pt-6">
             <div>
-              <span className="text-3xl font-extrabold text-[#142A21]">
+              <span
+                className={`text-3xl font-extrabold ${
+                  item.priceLkr === 0 ? 'text-emerald-700' : 'text-[#142A21]'
+                }`}
+              >
                 {item.perSqFt
                   ? formatLkr(planSqFt * item.priceLkr, lang)
-                  : formatLkr(item.priceLkr, lang)}
+                  : item.priceLkr === 0
+                    ? isSi
+                      ? 'නොමිලේ'
+                      : 'FREE'
+                    : formatLkr(item.priceLkr, lang)}
               </span>
               {item.originalPriceLkr && (
                 <span className="ml-2.5 text-sm text-stone-400 line-through">
@@ -187,6 +196,20 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                 <CalendarCheck className="h-4 w-4" />
                 {isSi ? 'උපදේශනයක් වෙන්කරන්න' : 'Book Consultation'}
               </button>
+            ) : item.priceLkr === 0 ? (
+              <a
+                href={getWhatsAppUrl(
+                  isSi
+                    ? `ආයුබෝවන් Vaastu.lk, මට "${item.titleSi}" නොමිලේ Online පූර්ව පන්තියට සම්බන්ධ වීමට අවශ්‍යයි.`
+                    : `Hello Vaastu.lk, I would like to register for the free "${item.titleEn}".`
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-6 py-3.5 text-sm font-bold text-white transition hover:bg-emerald-800"
+              >
+                <MessageCircle className="h-4 w-4" />
+                {isSi ? 'WhatsApp හරහා නොමිලේ ලියාපදිංචි වන්න' : 'Register Free via WhatsApp'}
+              </a>
             ) : (
               <button
                 type="button"

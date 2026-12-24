@@ -11,6 +11,7 @@ import {
   Mail,
   ExternalLink,
   Clock,
+  MessageCircle,
 } from 'lucide-react';
 import { SITE_CONFIG } from '../data/siteConfig';
 import {
@@ -19,7 +20,7 @@ import {
   type ProductItem,
 } from '../data/catalog';
 import { UI_TEXT, type Language } from '../data/translations';
-import { formatLkr } from '../utils/whatsapp';
+import { formatLkr, getWhatsAppUrl } from '../utils/whatsapp';
 import {
   ConsultationBooking,
   type SelectedBookingService,
@@ -211,8 +212,16 @@ export const ShopPage: React.FC<ShopPageProps> = ({
                 </div>
                 <div className="flex items-center justify-between border-t border-stone-100 bg-[#F5F2EB]/60 px-5 py-4">
                   <div>
-                    <span className="text-lg font-extrabold text-[#142A21]">
-                      {formatLkr(item.priceLkr, lang)}
+                    <span
+                      className={`text-lg font-extrabold ${
+                        item.priceLkr === 0 ? 'text-emerald-700' : 'text-[#142A21]'
+                      }`}
+                    >
+                      {item.priceLkr === 0
+                        ? isSi
+                          ? 'නොමිලේ'
+                          : 'FREE'
+                        : formatLkr(item.priceLkr, lang)}
                     </span>
                     {item.originalPriceLkr && (
                       <span className="ml-2 text-xs text-stone-400 line-through">
@@ -228,14 +237,30 @@ export const ShopPage: React.FC<ShopPageProps> = ({
                     >
                       {isSi ? 'විස්තර' : 'Details'}
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => onAddToCart(item, 1)}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#203E32] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#142A21]"
-                    >
-                      {isAdded ? <Check className="h-3.5 w-3.5" /> : <ShoppingCart className="h-3.5 w-3.5" />}
-                      {isAdded ? UI_TEXT[lang].store.added : UI_TEXT[lang].store.addToCart}
-                    </button>
+                    {item.priceLkr === 0 ? (
+                      <a
+                        href={getWhatsAppUrl(
+                          isSi
+                            ? `ආයුබෝවන් Vaastu.lk, මට "${item.titleSi}" නොමිලේ Online පූර්ව පන්තියට සම්බන්ධ වීමට අවශ්‍යයි.`
+                            : `Hello Vaastu.lk, I would like to register for the free "${item.titleEn}".`
+                        )}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-800"
+                      >
+                        <MessageCircle className="h-3.5 w-3.5" />
+                        {isSi ? 'ලියාපදිංචි වන්න' : 'Join Free'}
+                      </a>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => onAddToCart(item, 1)}
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#203E32] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#142A21]"
+                      >
+                        {isAdded ? <Check className="h-3.5 w-3.5" /> : <ShoppingCart className="h-3.5 w-3.5" />}
+                        {isAdded ? UI_TEXT[lang].store.added : UI_TEXT[lang].store.addToCart}
+                      </button>
+                    )}
                   </div>
                 </div>
               </div>
