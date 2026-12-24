@@ -14,6 +14,7 @@ import {
   Linkedin,
   Globe,
   MessageCircle,
+  Lock,
 } from 'lucide-react';
 import { SITE_CONFIG } from './data/siteConfig';
 import { CATALOG_ITEMS, type ProductItem } from './data/catalog';
@@ -89,6 +90,9 @@ export function App() {
   useEffect(() => {
     initAnalytics();
     refreshAdminData();
+    if (parseRoute(window.location.pathname || '/').page.name === 'admin' || window.location.hash === '#admin') {
+      setIsAdminOpen(true);
+    }
   }, [refreshAdminData]);
 
   useEffect(() => {
@@ -601,6 +605,16 @@ export function App() {
                   <li><button type="button" onClick={() => navigate('/terms-and-conditions')} className="hover:text-[#B58D55]">{isSi ? 'නියමයන් සහ කොන්දේසි' : 'Terms & Conditions'}</button></li>
                   <li><button type="button" onClick={() => navigate('/delivery-policy')} className="hover:text-[#B58D55]">{isSi ? 'බෙදාහැරීමේ ප්‍රතිපත්තිය' : 'Delivery Policy'}</button></li>
                   <li><button type="button" onClick={() => navigate('/refund-policy')} className="hover:text-[#B58D55]">{isSi ? 'මුදල් ආපසු ගෙවීම' : 'Refund Policy'}</button></li>
+                  <li className="pt-1">
+                    <button
+                      type="button"
+                      onClick={() => setIsAdminOpen(true)}
+                      className="inline-flex items-center gap-1.5 text-stone-400 hover:text-[#B58D55]"
+                    >
+                      <Lock className="h-3.5 w-3.5" />
+                      Admin Panel
+                    </button>
+                  </li>
                 </ul>
               </div>
             </div>
