@@ -63,7 +63,12 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
   useEffect(() => {
     if (!isOpen) return;
     isAdminLoggedIn().then((ok) => setLoggedIn(ok));
-  }, [isOpen]);
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [isOpen, onClose]);
 
   // Magazine upload form state
   const [magIssue, setMagIssue] = useState('06');
@@ -118,6 +123,14 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
   const handleMagazineUpload = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!magFile) return;
+    if (magFile.type !== 'application/pdf' && !magFile.name.toLowerCase().endsWith('.pdf')) {
+      setErrorMsg(isSi ? 'කරුණාකර PDF ගොනුවක් පමණක් තෝරන්න.' : 'Please select a valid PDF file.');
+      return;
+    }
+    if (magFile.size > 20 * 1024 * 1024) {
+      setErrorMsg(isSi ? 'PDF ගොනුව 20MB ට වඩා කුඩා විය යුතුය.' : 'PDF file must be under 20MB.');
+      return;
+    }
     setUploadingMag(true);
     setStatusMsg(null);
     setErrorMsg(null);
@@ -149,6 +162,14 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
   const handleProjectUpload = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!projFile) return;
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(projFile.type)) {
+      setErrorMsg(isSi ? 'JPG, PNG හෝ WebP පින්තූරයක් පමණක් තෝරන්න.' : 'Please select a JPG, PNG, or WebP image.');
+      return;
+    }
+    if (projFile.size > 8 * 1024 * 1024) {
+      setErrorMsg(isSi ? 'පින්තූරය 8MB ට වඩා කුඩා විය යුතුය.' : 'Image file must be under 8MB.');
+      return;
+    }
     setUploadingProj(true);
     setStatusMsg(null);
     setErrorMsg(null);
@@ -213,6 +234,9 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs"
       onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Vaastu.lk Admin Panel"
     >
       <div
         className="relative flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl bg-white shadow-2xl"

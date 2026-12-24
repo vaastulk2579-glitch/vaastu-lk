@@ -86,8 +86,8 @@ const RECOGNITION_ITEMS = [
     si: 'නැගී එන තරුණ ගෘහ නිර්මාණ ශිල්පීන්ගේ උපදේශක',
   },
   {
-    en: 'Award-winning project portfolio',
-    si: 'සම්මානලාභී ව්‍යාපෘති එකතුවක හිමිකරු',
+    en: 'Extensive residential & commercial 3D project portfolio',
+    si: 'නිවාස හා ව්‍යාපාරික 3D ව්‍යාපෘති එකතුව',
   },
 ];
 
@@ -121,7 +121,16 @@ const PHILOSOPHY_PILLARS = [
   },
 ];
 
-export const ArchitecturalPractice: React.FC<ArchitecturalPracticeProps> = ({ lang }) => {
+interface ArchitecturalPracticeProps {
+  lang: Language;
+  headingAs?: 'h1' | 'h2';
+}
+
+export const ArchitecturalPractice: React.FC<ArchitecturalPracticeProps> = ({
+  lang,
+  headingAs = 'h2',
+}) => {
+  const HeadingTag = headingAs;
   const isSi = lang === 'si';
 
   return (
@@ -132,11 +141,11 @@ export const ArchitecturalPractice: React.FC<ArchitecturalPracticeProps> = ({ la
           <span className="inline-flex items-center gap-2 rounded-full bg-[#E6EFEA] px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#254336]">
             {isSi ? 'J. ගොඩකන්ද ආරච්චි • ගෘහ නිර්මාණ ශිල්පය' : 'About The Practice'}
           </span>
-          <h2 className="text-3xl font-extrabold text-[#1E2421] sm:text-4xl">
+          <HeadingTag className="text-3xl font-extrabold text-[#1E2421] sm:text-4xl">
             {isSi
               ? 'සාම්ප්‍රදායික උරුමය සහ නවීන ගෘහ නිර්මාණ ශිල්පයේ සුසංයෝගය'
               : 'The Creative Practice of J. Godakanda Arachchi'}
-          </h2>
+          </HeadingTag>
           <p className="text-base leading-relaxed text-stone-600">
             {isSi
               ? 'නවීන ගෘහ නිර්මාණ මූලධර්ම සහ පොහොසත් ශ්‍රී ලාංකික සංස්කෘතික උරුමය මනාව සම්මිශ්‍රණය කරන ප්‍රවීණ ගෘහ නිර්මාණ ශිල්පී J. ගොඩකන්ද ආරච්චි මහතාගේ නිර්මාණාත්මක සේවාව වෙත සාදරයෙන් පිළිගනිමු. නිවාස, ව්‍යාපාරික සහ සංස්කෘතික ව්‍යාපෘති රැසක් සමඟින් ක්‍රියාත්මක වන අපගේ ආයතනය, ක්‍රියාකාරී පැහැදිලි බව සහ සෞන්දර්යාත්මක ගැඹුර මුසු වූ අවකාශයන් නිර්මාණය කිරීමට විශේෂිත වේ.'

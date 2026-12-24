@@ -1,43 +1,71 @@
 @import "tailwindcss";
 
+@theme {
+  --color-brand-primary: #203E32;
+  --color-brand-dark: #142A21;
+  --color-brand-accent: #B58D55;
+  --color-brand-warm: #F5F2EB;
+  --color-brand-surface: #FFFFFF;
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
     font-family: 'Noto Sans Sinhala', 'Quicksand', system-ui, sans-serif;
+    background-color: #F5F2EB;
+    color: #142A21;
   }
 
   ::selection {
-    color: #B3D2C4;
-    background: #313131;
+    color: #FFFFFF;
+    background: #203E32;
+  }
+
+  :focus-visible {
+    outline: 2px solid #B58D55;
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
 
 /* Custom sleek architectural scrollbar */
 ::-webkit-scrollbar {
-  width: 5px;
+  width: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #E6ECE9;
+  background: #EAE5DA;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #254336;
+  background: #203E32;
   border-radius: 9999px;
 }
 
 /* Subtle Architectural Blueprint Grid */
 .vastu-grid-bg {
   background-image:
-    linear-gradient(to right, rgba(37, 67, 54, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(37, 67, 54, 0.05) 1px, transparent 1px);
-  background-size: 36px 36px;
+    linear-gradient(to right, rgba(32, 62, 50, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(32, 62, 50, 0.045) 1px, transparent 1px);
+  background-size: 40px 40px;
 }
 
-/* Levo-inspired smooth arrow slide button */
+/* Smooth arrow slide */
 .levo-btn svg.arrow-slide {
   transition: transform 0.2s ease-out;
 }
 .levo-btn:hover svg.arrow-slide {
-  transform: translateX(5px);
+  transform: translateX(4px);
 }

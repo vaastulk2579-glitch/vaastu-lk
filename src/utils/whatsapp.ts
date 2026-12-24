@@ -11,9 +11,15 @@ export interface CheckoutDetails {
   customerName: string;
   phone: string;
   address: string;
+  deliveryMethod: 'courier' | 'office_pickup';
   paymentMethod: 'bank_deposit' | 'pay_at_office';
   bankReference: string;
   notes: string;
+}
+
+export function isValidPhoneNumber(phone: string): boolean {
+  const cleaned = phone.replace(/[\s\-()]/g, '');
+  return /^\+?\d{9,15}$/.test(cleaned);
 }
 
 export function formatLkr(amount: number, lang: Language = 'si'): string {
@@ -32,21 +38,38 @@ export function buildWhatsAppOrderMessage(
 ): string {
   const orderId = `VST-${Date.now().toString().slice(-6)}`;
   const isSi = lang === 'si';
+  const hasPhysical = cart.some((c) => c.item.deliveryRequired);
 
   const lines: string[] = [
-    isSi ? `*නව ඇණවුමක් - Vaastu.lk (${orderId})*` : `*New Order - Vaastu.lk (${orderId})*`,
+    isSi
+      ? `*නව ඇණවුම් ඉල්ලීමක් - Vaastu.lk (${orderId})*`
+      : `*New Order Inquiry - Vaastu.lk (${orderId})*`,
     `--------------------------------`,
     isSi ? `*පාරිභෝගික විස්තර:*` : `*Customer Details:*`,
-    `• ${isSi ? 'නම' : 'Name'}: ${details.customerName}`,
-    `• ${isSi ? 'දුරකථන / WhatsApp' : 'Phone / WhatsApp'}: ${details.phone}`,
+    `• ${isSi ? 'නම' : 'Name'}: ${details.customerName.trim()}`,
+    `• ${isSi ? 'දුරකථන / WhatsApp' : 'Phone / WhatsApp'}: ${details.phone.trim()}`,
   ];
 
-  if (details.address.trim()) {
+  if (hasPhysical) {
+    lines.push(
+      `• ${isSi ? 'ලබාගැනීමේ ක්‍රමය' : 'Fulfillment'}: ${
+        details.deliveryMethod === 'office_pickup'
+          ? isSi
+            ? 'මහරගම කාර්යාලයෙන් ලබාගැනීම (Office Pickup)'
+            : 'Office Pickup (Maharagama)'
+          : isSi
+            ? 'දිවයින පුරා කුරියර් සේවාව (Courier Delivery)'
+            : 'Courier Delivery'
+      }`
+    );
+  }
+
+  if (hasPhysical && details.deliveryMethod === 'courier' && details.address.trim()) {
     lines.push(`• ${isSi ? 'ලිපිනය' : 'Address'}: ${details.address.trim()}`);
   }
 
   lines.push('');
-  lines.push(isSi ? `*ඇණවුම් කළ අයිතම:*` : `*Ordered Items:*`);
+  lines.push(isSi ? `*ඇණවුම් කළ අයිතම:*` : `*Requested Items:*`);
   cart.forEach((entry, index) => {
     const title = isSi ? entry.item.titleSi : entry.item.titleEn;
     lines.push(
@@ -59,12 +82,14 @@ export function buildWhatsAppOrderMessage(
 
   lines.push('');
   lines.push(`• ${isSi ? 'එකතුව (Subtotal)' : 'Subtotal'}: ${formatLkr(subtotal, lang)}`);
-  if (deliveryFee > 0) {
-    lines.push(`• ${isSi ? 'කුරියර් ගාස්තුව (Delivery)' : 'Courier Delivery'}: ${formatLkr(deliveryFee, lang)}`);
-  } else if (cart.some((c) => c.item.deliveryRequired)) {
-    lines.push(`• ${isSi ? 'කුරියර් ගාස්තුව: නොමිලේ (Free Delivery)' : 'Courier Delivery: Free'}`);
+  if (hasPhysical && details.deliveryMethod === 'courier') {
+    if (deliveryFee > 0) {
+      lines.push(`• ${isSi ? 'කුරියර් ගාස්තුව (Delivery)' : 'Courier Delivery'}: ${formatLkr(deliveryFee, lang)}`);
+    } else {
+      lines.push(`• ${isSi ? 'කුරියර් ගාස්තුව: නොමිලේ (Free Delivery)' : 'Courier Delivery: Free'}`);
+    }
   }
-  lines.push(`• *${isSi ? 'මුළු මුදල (Total)' : 'Total'}: ${formatLkr(total, lang)}*`);
+  lines.push(`• *${isSi ? 'මුළු මුදල (Total)' : 'Estimated Total'}: ${formatLkr(total, lang)}*`);
   lines.push('');
   lines.push(
     `*${isSi ? 'ගෙවීම් ක්‍රමය' : 'Payment Method'}:* ${
@@ -73,8 +98,8 @@ export function buildWhatsAppOrderMessage(
           ? 'බැංකු තැන්පතු / Online Bank Transfer'
           : 'Bank Deposit / Online Bank Transfer'
         : isSi
-        ? 'කාර්යාලයේදී ගෙවීම (Pay at Office)'
-        : 'Pay at Office'
+          ? 'කාර්යාලයේදී ගෙවීම (Pay at Office)'
+          : 'Pay at Office'
     }`
   );
 
@@ -90,8 +115,8 @@ export function buildWhatsAppOrderMessage(
   lines.push('');
   lines.push(
     isSi
-      ? `_බැංකු තැන්පතු කළේ නම් කරුණාකර රිසිට්පතේ ඡායාරූපය මෙම WhatsApp අංකයට එවන්න._`
-      : `_If paid via bank transfer, please reply with a photo/screenshot of your deposit slip._`
+      ? `_සටහන: මෙය ඇණවුම් ඉල්ලීමකි. ගෙවීම් තහවුරු කිරීමෙන් පසු ඇණවුම ස්ථිර කෙරේ. බැංකු තැන්පතු කළේ නම් රිසිට්පතේ ඡායාරූපය මෙහි එවන්න._`
+      : `_Note: This is an order inquiry; your order is confirmed once payment is verified. If paid via bank transfer, please reply with your deposit slip._`
   );
 
   return lines.join('\n');

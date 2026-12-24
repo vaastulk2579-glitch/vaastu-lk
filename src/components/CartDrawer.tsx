@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { X, Trash2, Plus, Minus, ShoppingBag, MessageCircle, Building2, Copy, Check } from 'lucide-react';
 import { SITE_CONFIG } from '../data/siteConfig';
 import { UI_TEXT, type Language } from '../data/translations';
@@ -8,7 +8,9 @@ import {
   formatLkr,
   buildWhatsAppOrderMessage,
   getWhatsAppUrl,
+  isValidPhoneNumber,
 } from '../utils/whatsapp';
+import { trackEvent } from '../utils/analytics';
 
 interface CartDrawerProps {
   isOpen: boolean;
@@ -33,6 +35,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     customerName: '',
     phone: '',
     address: '',
+    deliveryMethod: 'courier',
     paymentMethod: 'bank_deposit',
     bankReference: '',
     notes: '',
@@ -41,23 +44,38 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   const [copiedMsg, setCopiedMsg] = useState(false);
   const [error, setError] = useState('');
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const t = UI_TEXT[lang].cart;
   const subtotal = cart.reduce((sum, entry) => sum + entry.item.priceLkr * entry.quantity, 0);
   const needsDelivery = cart.some((entry) => entry.item.deliveryRequired);
+  const requiresCourierAddress = needsDelivery && details.deliveryMethod === 'courier';
   const deliveryFee =
-    needsDelivery && subtotal > 0 && subtotal < SITE_CONFIG.freeDeliveryThresholdLkr
+    requiresCourierAddress && subtotal > 0 && subtotal < SITE_CONFIG.freeDeliveryThresholdLkr
       ? SITE_CONFIG.deliveryFeeLkr
       : 0;
   const total = subtotal + deliveryFee;
 
-  const handleCopyBank = () => {
+  const handleCopyBank = async () => {
     const acc = SITE_CONFIG.bankAccounts[0];
     const text = `${acc.bankName}\nAccount Name: ${acc.accountName}\nAccount No: ${acc.accountNumber}\nBranch: ${acc.branch}`;
-    navigator.clipboard.writeText(text);
-    setCopiedBank(true);
-    setTimeout(() => setCopiedBank(false), 2000);
+    try {
+      await navigator.clipboard.writeText(text);
+      setError('');
+      setCopiedBank(true);
+      setTimeout(() => setCopiedBank(false), 2000);
+    } catch {
+      setError(t.errClipboard);
+    }
   };
 
   const validateAndBuildMessage = (): string | null => {
@@ -65,7 +83,11 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       setError(t.errNamePhone);
       return null;
     }
-    if (needsDelivery && !details.address.trim()) {
+    if (!isValidPhoneNumber(details.phone)) {
+      setError(t.errPhoneInvalid);
+      return null;
+    }
+    if (requiresCourierAddress && !details.address.trim()) {
       setError(t.errAddress);
       return null;
     }
@@ -77,25 +99,41 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     e.preventDefault();
     const message = validateAndBuildMessage();
     if (!message) return;
+    trackEvent('begin_checkout', { value: total, currency: 'LKR', items_count: cart.length });
+    trackEvent('order_request', { value: total, fulfillment: needsDelivery ? details.deliveryMethod : 'digital' });
+    trackEvent('whatsapp_click', { source: 'cart_checkout' });
     window.open(getWhatsAppUrl(message), '_blank', 'noopener,noreferrer');
   };
 
-  const handleCopyOrder = () => {
+  const handleCopyOrder = async () => {
     const message = validateAndBuildMessage();
     if (!message) return;
-    navigator.clipboard.writeText(message);
-    setCopiedMsg(true);
-    setTimeout(() => setCopiedMsg(false), 2500);
+    try {
+      await navigator.clipboard.writeText(message);
+      setCopiedMsg(true);
+      setTimeout(() => setCopiedMsg(false), 2500);
+    } catch {
+      setError(t.errClipboard);
+    }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-xs">
-      <div className="flex h-full w-full max-w-lg flex-col bg-[#F7F9F8] shadow-2xl">
+    <div
+      className="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-xs"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="cart-drawer-title"
+    >
+      <div
+        className="flex h-full w-full max-w-lg flex-col bg-[#F7F9F8] shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
         {/* Header */}
         <div className="flex items-center justify-between border-b border-[#254336]/15 bg-white px-5 py-4">
           <div className="flex items-center gap-2.5">
             <ShoppingBag className="h-5 w-5 text-[#254336]" />
-            <h2 className="text-lg font-bold text-[#1E2421]">{t.title}</h2>
+            <h2 id="cart-drawer-title" className="text-lg font-bold text-[#1E2421]">{t.title}</h2>
             <span className="rounded-full bg-[#E6EFEA] px-2.5 py-0.5 text-xs font-semibold text-[#254336]">
               {cart.reduce((s, c) => s + c.quantity, 0)}
             </span>
@@ -137,6 +175,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                         <button
                           type="button"
                           onClick={() => onUpdateQty(item.id, -1)}
+                          aria-label={lang === 'si' ? 'ප්‍රමාණය අඩු කරන්න' : 'Decrease quantity'}
                           className="rounded-md border border-stone-200 p-1 text-stone-600 hover:bg-stone-100"
                         >
                           <Minus className="h-3.5 w-3.5" />
@@ -145,6 +184,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                         <button
                           type="button"
                           onClick={() => onUpdateQty(item.id, 1)}
+                          aria-label={lang === 'si' ? 'ප්‍රමාණය වැඩි කරන්න' : 'Increase quantity'}
                           className="rounded-md border border-stone-200 p-1 text-stone-600 hover:bg-stone-100"
                         >
                           <Plus className="h-3.5 w-3.5" />
@@ -178,7 +218,11 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   <div className="flex justify-between text-stone-600">
                     <span>{t.delivery}</span>
                     <span>
-                      {deliveryFee === 0 ? (
+                      {details.deliveryMethod === 'office_pickup' ? (
+                        <span className="font-semibold text-[#203E32]">
+                          {lang === 'si' ? 'කාර්යාලයෙන් (නොමිලේ)' : 'Office Pickup (Free)'}
+                        </span>
+                      ) : deliveryFee === 0 ? (
                         <span className="font-semibold text-emerald-700">{t.free}</span>
                       ) : (
                         formatLkr(deliveryFee, lang)
@@ -186,8 +230,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     </span>
                   </div>
                 )}
-                {needsDelivery && deliveryFee > 0 && (
-                  <p className="text-xs text-amber-700">
+                {requiresCourierAddress && deliveryFee > 0 && (
+                  <p className="text-xs text-[#8C6A38]">
                     {lang === 'si'
                       ? `රු. ${SITE_CONFIG.freeDeliveryThresholdLkr.toLocaleString()}${t.freeHint}`
                       : `${t.freeHint} ${SITE_CONFIG.freeDeliveryThresholdLkr.toLocaleString()}`}
@@ -212,7 +256,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     className="inline-flex items-center gap-1 rounded-md bg-white px-2.5 py-1 text-xs font-medium text-emerald-800 shadow-xs hover:bg-emerald-100"
                   >
                     {copiedBank ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-                    {copiedBank ? 'Copied' : 'Copy'}
+                    {copiedBank ? t.copiedBtn : t.copyBtn}
                   </button>
                 </div>
                 {SITE_CONFIG.bankAccounts.map((acc, idx) => (
@@ -236,10 +280,11 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 )}
 
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-stone-700">
+                  <label htmlFor="cart-customer-name" className="mb-1 block text-xs font-semibold text-stone-700">
                     {t.nameLabel}
                   </label>
                   <input
+                    id="cart-customer-name"
                     type="text"
                     required
                     value={details.customerName}
@@ -250,10 +295,11 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-stone-700">
+                  <label htmlFor="cart-customer-phone" className="mb-1 block text-xs font-semibold text-stone-700">
                     {t.phoneLabel}
                   </label>
                   <input
+                    id="cart-customer-phone"
                     type="tel"
                     required
                     value={details.phone}
@@ -264,18 +310,53 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 </div>
 
                 {needsDelivery && (
-                  <div>
-                    <label className="mb-1 block text-xs font-semibold text-stone-700">
-                      {t.addressLabel}
-                    </label>
-                    <textarea
-                      rows={2}
-                      required
-                      value={details.address}
-                      onChange={(e) => setDetails({ ...details, address: e.target.value })}
-                      placeholder={t.addressPlaceholder}
-                      className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm focus:border-amber-700 focus:outline-none"
-                    />
+                  <div className="space-y-3">
+                    <div>
+                      <span className="mb-1 block text-xs font-semibold text-stone-700">
+                        {lang === 'si' ? 'ලබාගැනීමේ ක්‍රමය' : 'Fulfillment Method'}
+                      </span>
+                      <div className="grid grid-cols-2 gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setDetails({ ...details, deliveryMethod: 'courier' })}
+                          className={`rounded-lg border px-3 py-2 text-xs font-semibold transition ${
+                            details.deliveryMethod === 'courier'
+                              ? 'border-[#203E32] bg-[#E6EFEA] text-[#142A21]'
+                              : 'border-stone-200 bg-white text-stone-600'
+                          }`}
+                        >
+                          {lang === 'si' ? 'කුරියර් සේවාව' : 'Courier Delivery'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDetails({ ...details, deliveryMethod: 'office_pickup' })}
+                          className={`rounded-lg border px-3 py-2 text-xs font-semibold transition ${
+                            details.deliveryMethod === 'office_pickup'
+                              ? 'border-[#203E32] bg-[#E6EFEA] text-[#142A21]'
+                              : 'border-stone-200 bg-white text-stone-600'
+                          }`}
+                        >
+                          {lang === 'si' ? 'කාර්යාලයෙන් (Maharagama)' : 'Office Pickup'}
+                        </button>
+                      </div>
+                    </div>
+
+                    {requiresCourierAddress && (
+                      <div>
+                        <label htmlFor="cart-customer-address" className="mb-1 block text-xs font-semibold text-stone-700">
+                          {t.addressLabel}
+                        </label>
+                        <textarea
+                          id="cart-customer-address"
+                          rows={2}
+                          required
+                          value={details.address}
+                          onChange={(e) => setDetails({ ...details, address: e.target.value })}
+                          placeholder={t.addressPlaceholder}
+                          className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm focus:border-[#203E32] focus:outline-none"
+                        />
+                      </div>
+                    )}
                   </div>
                 )}
 
@@ -343,11 +424,16 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
         {/* Footer */}
         {cart.length > 0 && (
-          <div className="border-t border-amber-900/15 bg-white p-4 space-y-2">
+          <div className="border-t border-[#203E32]/15 bg-white p-4 space-y-2">
+            <p className="text-[11px] text-stone-500 text-center">
+              {lang === 'si'
+                ? 'මෙය ඇණවුම් ඉල්ලීමකි. ගෙවීම් තහවුරු කිරීමෙන් පසු ඇණවුම ස්ථිර කෙරේ.'
+                : 'Submitting sends an order inquiry via WhatsApp; order is confirmed after payment verification.'}
+            </p>
             <button
               type="submit"
               form="checkout-form"
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#254336] px-4 py-3 text-sm font-bold text-white shadow-md transition hover:bg-[#1A2F26]"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#203E32] px-4 py-3 text-sm font-bold text-white shadow-md transition hover:bg-[#142A21]"
             >
               <MessageCircle className="h-5 w-5" />
               {t.submitWhatsApp} ({formatLkr(total, lang)})

@@ -21,12 +21,17 @@ const INITIAL_ALL_LIMIT = 12;
 interface ProjectsGalleryProps {
   lang: Language;
   customProjects?: ProjectItem[];
+  onSelectProject?: (project: ProjectItem) => void;
+  headingAs?: 'h1' | 'h2';
 }
 
 export const ProjectsGallery: React.FC<ProjectsGalleryProps> = ({
   lang,
   customProjects = [],
+  onSelectProject,
+  headingAs = 'h2',
 }) => {
+  const HeadingTag = headingAs;
   const [selectedGroup, setSelectedGroup] = useState<ProjectGroupId | 'all'>('all');
   const [showAll, setShowAll] = useState(false);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
@@ -89,11 +94,11 @@ export const ProjectsGallery: React.FC<ProjectsGalleryProps> = ({
                 ? `අපගේ 3D ව්‍යාපෘති (${allProjects.length})`
                 : `3D Architectural Portfolio (${allProjects.length})`}
             </span>
-            <h2 className="mt-3 text-3xl font-extrabold text-[#1E2421] sm:text-4xl">
+            <HeadingTag className="mt-3 text-3xl font-extrabold text-[#1E2421] sm:text-4xl">
               {isSi
                 ? 'වාස්තු විද්‍යානුකූලව නිර්මාණය කළ 3D නිවාස සැලසුම්'
                 : 'Completed Vaastu 3D House Designs'}
-            </h2>
+            </HeadingTag>
             <p className="mt-2 max-w-2xl text-sm text-stone-600">
               {isSi
                 ? 'වර්ග අඩියකට රු. 30 බැගින් 100% වාස්තු විද්‍යානුකූලව ඔබේ සිහින නිවසේ 2D හා 3D සැලසුම් නිර්මාණය කරගන්න.'
@@ -135,14 +140,27 @@ export const ProjectsGallery: React.FC<ProjectsGalleryProps> = ({
           })}
         </div>
 
-        {/* Grid */}
+        {/* Grid or Empty State */}
+        {visibleProjects.length === 0 ? (
+          <div className="mt-8 flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#254336]/25 bg-[#F7F9F8] px-6 py-14 text-center">
+            <Building2 className="mb-3 h-10 w-10 text-[#254336]/40" />
+            <p className="text-base font-bold text-[#1E2421]">
+              {isSi ? 'මෙම කාණ්ඩයේ 3D පින්තූර නොමැත' : 'No 3D Project Photos Found'}
+            </p>
+            <p className="mt-1 text-sm text-stone-500">
+              {isSi
+                ? 'කරුණාකර වෙනත් ව්‍යාපෘති කාණ්ඩයක් තෝරන්න.'
+                : 'Please select another project category above.'}
+            </p>
+          </div>
+        ) : (
         <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {visibleProjects.map((project, index) => (
-            <button
+              <button
               key={project.id}
               type="button"
-              onClick={() => setActiveIndex(index)}
-              className="group overflow-hidden rounded-2xl border border-[#254336]/10 bg-[#F7F9F8] text-left shadow-xs transition duration-300 hover:-translate-y-1 hover:shadow-md"
+              onClick={() => (onSelectProject ? onSelectProject(project) : setActiveIndex(index))}
+              className="group overflow-hidden rounded-2xl border border-[#203E32]/10 bg-[#F5F2EB] text-left shadow-xs transition duration-300 hover:-translate-y-1 hover:shadow-md"
             >
               <div className="relative aspect-[4/3] overflow-hidden bg-stone-200">
                 <img
@@ -169,6 +187,7 @@ export const ProjectsGallery: React.FC<ProjectsGalleryProps> = ({
             </button>
           ))}
         </div>
+        )}
 
         {/* Show All / Collapse Button */}
         {selectedGroup === 'all' && filteredProjects.length > INITIAL_ALL_LIMIT && (
@@ -198,6 +217,9 @@ export const ProjectsGallery: React.FC<ProjectsGalleryProps> = ({
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-xs"
           onClick={() => setActiveIndex(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="lightbox-title"
         >
           <div
             className="relative w-full max-w-4xl overflow-hidden rounded-3xl bg-white shadow-2xl"
@@ -205,7 +227,7 @@ export const ProjectsGallery: React.FC<ProjectsGalleryProps> = ({
           >
             <div className="flex items-center justify-between border-b border-stone-100 px-5 py-3.5">
               <div>
-                <h3 className="text-base font-bold text-[#1E2421]">
+                <h3 id="lightbox-title" className="text-base font-bold text-[#1E2421]">
                   {isSi ? activeProject.titleSi : activeProject.titleEn}
                 </h3>
                 <p className="text-xs text-[#254336]">

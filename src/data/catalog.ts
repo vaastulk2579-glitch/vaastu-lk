@@ -369,9 +369,9 @@ export const CATALOG_ITEMS: ProductItem[] = [
     subtitleSi: 'වර්ග අඩියකට රු. 30 බැගින්',
     subtitleEn: 'LKR 30 per Square Foot',
     descriptionSi:
-      'ඔබේ ඉඩමට සහ අවශ්‍යතාවයට ගැලපෙන පරිදි 100% වාස්තු විද්‍යානුකූලව නව නිවාස සැලසුම නිර්මාණය කර දීම.',
+      'ඔබේ ඉඩමට සහ අවශ්‍යතාවයට ගැලපෙන පරිදි සාම්ප්‍රදායික වාස්තු සිද්ධාන්ත අනුව නව නිවාස සැලසුම නිර්මාණය කර දීම.',
     descriptionEn:
-      'Complete custom house plan drafting tailored to your plot and family needs, 100% aligned with Vaastu Shastra.',
+      'Complete custom house plan drafting tailored to your plot and family needs, aligned with traditional Vaastu Shastra principles.',
     priceLkr: 30,
     perSqFt: true,
     badgeSi: 'රු. 30 / sq.ft',
@@ -379,12 +379,12 @@ export const CATALOG_ITEMS: ProductItem[] = [
     deliveryRequired: false,
     featuresSi: [
       'වර්ග අඩියකට රු. 30 බැගින් පහසු ගාස්තු ක්‍රමය',
-      'ගෘහ පිණ්ඩ සහ දිශා 100% නිවැරදිව සැකසීම',
+      'ගෘහ පිණ්ඩ සහ දිශා නිවැරදිව සැකසීම',
       'පහතින් ඔබේ වර්ග අඩි ප්‍රමාණය දමා ගණන බලන්න',
     ],
     featuresEn: [
       'Transparent rate at LKR 30 per sq.ft',
-      '100% accurate Griha Pinda & directional layout',
+      'Accurate Griha Pinda & directional layout',
       'Enter your floor area below to calculate total',
     ],
     noteSi: 'ස්ථානීය පරීක්ෂාව (Site Visit) සඳහා අමතර Site Visit ගාස්තුවක් අදාළ වේ.',

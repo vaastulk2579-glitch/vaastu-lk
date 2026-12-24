@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Compass, Calculator, Home, ExternalLink, Maximize2, X } from 'lucide-react';
 import { SITE_CONFIG, VAASTU_TOOLS } from '../data/siteConfig';
 import { UI_TEXT, type Language } from '../data/translations';
+import { trackEvent } from '../utils/analytics';
 
 const TOOL_ICONS: Record<string, React.ReactNode> = {
   'griha-pinda': <Calculator className="h-6 w-6 text-[#B3D2C4]" />,
@@ -11,11 +12,25 @@ const TOOL_ICONS: Record<string, React.ReactNode> = {
 
 interface VaastuToolsSectionProps {
   lang: Language;
+  headingAs?: 'h1' | 'h2';
 }
 
-export const VaastuToolsSection: React.FC<VaastuToolsSectionProps> = ({ lang }) => {
+export const VaastuToolsSection: React.FC<VaastuToolsSectionProps> = ({
+  lang,
+  headingAs = 'h2',
+}) => {
+  const HeadingTag = headingAs;
   const [showEmbed, setShowEmbed] = useState(false);
   const t = UI_TEXT[lang].tools;
+
+  useEffect(() => {
+    if (!showEmbed) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowEmbed(false);
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [showEmbed]);
 
   return (
     <section id="vaastu-tools" className="relative overflow-hidden bg-[#1A2F26] py-20 text-stone-100">
@@ -27,9 +42,9 @@ export const VaastuToolsSection: React.FC<VaastuToolsSectionProps> = ({ lang }) 
               <Compass className="h-3.5 w-3.5" />
               {t.badge}
             </span>
-            <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+            <HeadingTag className="mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
               {t.title}
-            </h2>
+            </HeadingTag>
             <p className="mt-3 text-base text-stone-300">{t.subtitle}</p>
           </div>
           <div className="flex flex-wrap gap-3">
@@ -61,6 +76,7 @@ export const VaastuToolsSection: React.FC<VaastuToolsSectionProps> = ({ lang }) 
               href={tool.url}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => trackEvent('tool_click', { tool_id: tool.id })}
               className="group flex flex-col justify-between rounded-2xl border border-[#B3D2C4]/15 bg-[#254336]/60 p-6 transition duration-300 hover:-translate-y-1 hover:border-[#B3D2C4]/50 hover:bg-[#254336]"
             >
               <div>
@@ -93,12 +109,21 @@ export const VaastuToolsSection: React.FC<VaastuToolsSectionProps> = ({ lang }) 
 
       {/* Interactive Live Embed Modal */}
       {showEmbed && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs">
-          <div className="flex h-[85vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-stone-700 bg-stone-900 shadow-2xl">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs"
+          onClick={() => setShowEmbed(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="tools-modal-title"
+        >
+          <div
+            className="flex h-[85vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-stone-700 bg-stone-900 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="flex items-center justify-between border-b border-stone-800 px-5 py-3">
               <div className="flex items-center gap-3">
                 <Compass className="h-5 w-5 text-amber-400" />
-                <span className="text-sm font-bold text-white">{t.modalTitle}</span>
+                <span id="tools-modal-title" className="text-sm font-bold text-white">{t.modalTitle}</span>
               </div>
               <div className="flex items-center gap-3">
                 <a

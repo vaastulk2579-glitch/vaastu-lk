@@ -10,6 +10,8 @@ import {
   ZoomOut,
   Download,
   Loader2,
+  Maximize2,
+  Minimize2,
 } from 'lucide-react';
 import type { Language } from '../data/translations';
 import type { MagazineItem } from '../data/magazines';
@@ -69,9 +71,25 @@ export const BookReaderModal: React.FC<BookReaderModalProps> = ({
   const [isMobile, setIsMobile] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth < 768 : false
   );
+  const [isFullscreen, setIsFullscreen] = useState(false);
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const flipBookRef = useRef<any>(null);
+  const modalRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const onFsChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener('fullscreenchange', onFsChange);
+    return () => document.removeEventListener('fullscreenchange', onFsChange);
+  }, []);
+
+  const toggleFullscreen = () => {
+    if (!document.fullscreenElement) {
+      modalRef.current?.requestFullscreen?.().catch(() => {});
+    } else {
+      document.exitFullscreen?.().catch(() => {});
+    }
+  };
 
   useEffect(() => {
     const onResize = () => setIsMobile(window.innerWidth < 768);
@@ -177,8 +195,12 @@ export const BookReaderModal: React.FC<BookReaderModalProps> = ({
 
   return (
     <div
+      ref={modalRef}
       className="fixed inset-0 z-50 flex flex-col bg-[#111D18]/95 text-white backdrop-blur-sm"
       onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="book-reader-title"
     >
       {/* Top Toolbar */}
       <div
@@ -190,7 +212,7 @@ export const BookReaderModal: React.FC<BookReaderModalProps> = ({
             <BookOpen className="h-4 w-4" />
           </div>
           <div>
-            <h3 className="text-sm font-bold text-white sm:text-base">
+            <h3 id="book-reader-title" className="text-sm font-bold text-white sm:text-base">
               {isSi ? magazine.titleSi : magazine.titleEn}
             </h3>
             <p className="text-[11px] text-[#B3D2C4]">
@@ -235,6 +257,15 @@ export const BookReaderModal: React.FC<BookReaderModalProps> = ({
             <Download className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">PDF</span>
           </a>
+
+          <button
+            type="button"
+            onClick={toggleFullscreen}
+            className="hidden sm:inline-flex items-center rounded-lg border border-white/15 bg-white/10 p-1.5 hover:bg-white/20"
+            aria-label={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
+          >
+            {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+          </button>
 
           <button
             type="button"
