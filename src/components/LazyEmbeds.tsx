@@ -56,15 +56,19 @@ export const LazyYouTubeEmbed: React.FC<LazyYouTubeEmbedProps> = ({ videoId, tit
 
 interface LazyGoogleMapProps {
   lang: Language;
+  aspectClass?: string;
 }
 
-export const LazyGoogleMap: React.FC<LazyGoogleMapProps> = ({ lang }) => {
+export const LazyGoogleMap: React.FC<LazyGoogleMapProps> = ({
+  lang,
+  aspectClass = 'aspect-[4/3]',
+}) => {
   const [loaded, setLoaded] = useState(false);
   const isSi = lang === 'si';
 
   if (loaded) {
     return (
-      <div className="aspect-[4/3] overflow-hidden rounded-2xl border border-[#203E32]/15 bg-[#F5F2EB] shadow-sm">
+      <div className={`${aspectClass} overflow-hidden rounded-2xl border border-[#203E32]/15 bg-[#F5F2EB] shadow-sm`}>
         <iframe
           className="h-full w-full border-0"
           src={SITE_CONFIG.contact.googleMapsEmbedUrl}
@@ -78,7 +82,7 @@ export const LazyGoogleMap: React.FC<LazyGoogleMapProps> = ({ lang }) => {
   }
 
   return (
-    <div className="flex aspect-[4/3] flex-col items-center justify-center gap-4 rounded-2xl border border-[#203E32]/15 bg-[#F5F2EB] p-6 text-center shadow-sm">
+    <div className={`flex ${aspectClass} flex-col items-center justify-center gap-4 rounded-2xl border border-[#203E32]/15 bg-[#F5F2EB] p-6 text-center shadow-sm`}>
       <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#203E32] text-[#B58D55]">
         <MapPin className="h-6 w-6" />
       </div>

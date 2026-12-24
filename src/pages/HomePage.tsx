@@ -9,6 +9,7 @@ import {
   GraduationCap,
   ChevronDown,
   Youtube,
+  MapPin,
   Check,
   ShoppingCart,
 } from 'lucide-react';
@@ -19,7 +20,7 @@ import type { MagazineItem } from '../data/magazines';
 import type { ProjectItem } from '../data/projects3d';
 import type { Language } from '../data/translations';
 import { formatLkr } from '../utils/whatsapp';
-import { LazyYouTubeEmbed } from '../components/LazyEmbeds';
+import { LazyYouTubeEmbed, LazyGoogleMap } from '../components/LazyEmbeds';
 import { MagazinesSection } from '../components/MagazinesSection';
 import { trackEvent } from '../utils/analytics';
 
@@ -463,35 +464,61 @@ export const HomePage: React.FC<HomePageProps> = ({
       {/* 8. Free Magazines */}
       <MagazinesSection lang={lang} magazines={magazines} />
 
-      {/* 9. YouTube Content */}
+      {/* 9. YouTube Content & Office Location */}
       <section className="border-t border-[#203E32]/10 bg-white py-16">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-red-700">
-                <Youtube className="h-4 w-4" />
-                Vaastu.lk YouTube
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid gap-10 lg:grid-cols-2 lg:items-start">
+            {/* Left: YouTube Channel */}
+            <div className="space-y-4">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-red-50 px-3.5 py-1 text-xs font-bold text-red-700">
+                <Youtube className="h-3.5 w-3.5" />
+                {isSi ? 'Vaastu.lk YouTube නාලිකාව' : 'Vaastu.lk YouTube Channel'}
               </span>
-              <h2 className="mt-1 text-2xl font-extrabold text-[#142A21] sm:text-3xl">
-                {isSi ? 'වාස්තු විද්‍යා වීඩියෝ දේශන' : 'Vaastu Shastra Video Insights'}
+              <h2 className="text-2xl font-extrabold text-[#142A21] sm:text-3xl">
+                {isSi ? 'වාස්තු විද්‍යා වීඩියෝ දේශන නරඹන්න' : 'Watch Vaastu Shastra Video Insights'}
               </h2>
+              <div>
+                <a
+                  href={SITE_CONFIG.contact.youtubeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-xl bg-red-600 px-4 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-red-700"
+                >
+                  <Youtube className="h-4 w-4" />
+                  {isSi ? 'YouTube හි Subscribe කරන්න' : 'Subscribe on YouTube'}
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </a>
+              </div>
+              <LazyYouTubeEmbed
+                videoId={SITE_CONFIG.contact.featuredYoutubeVideoId}
+                title="Vaastu.lk YouTube Video"
+                lang={lang}
+              />
             </div>
-            <a
-              href={SITE_CONFIG.contact.youtubeUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-xl bg-red-600 px-4 py-2 text-xs font-bold text-white hover:bg-red-700"
-            >
-              <Youtube className="h-4 w-4" />
-              {isSi ? 'YouTube නාලිකාව' : 'Visit Channel'}
-              <ExternalLink className="h-3.5 w-3.5" />
-            </a>
+
+            {/* Right: Office Location */}
+            <div className="space-y-4">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E6EFEA] px-3.5 py-1 text-xs font-bold text-[#203E32]">
+                <MapPin className="h-3.5 w-3.5" />
+                {isSi ? 'අපගේ කාර්යාල පිහිටීම' : 'Our Office Location'}
+              </span>
+              <h2 className="text-2xl font-extrabold text-[#142A21] sm:text-3xl">
+                {isSi ? 'Vaastu Centre, මහරගම' : 'Vaastu Centre, Maharagama'}
+              </h2>
+              <div>
+                <a
+                  href={SITE_CONFIG.contact.googleMapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-xs font-bold text-[#142A21] shadow-xs transition hover:bg-stone-50"
+                >
+                  {isSi ? 'Google Maps හි විවෘත කරන්න' : 'Open in Google Maps'}
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </a>
+              </div>
+              <LazyGoogleMap lang={lang} aspectClass="aspect-video" />
+            </div>
           </div>
-          <LazyYouTubeEmbed
-            videoId={SITE_CONFIG.contact.featuredYoutubeVideoId}
-            title="Vaastu.lk YouTube Video"
-            lang={lang}
-          />
         </div>
       </section>
 
